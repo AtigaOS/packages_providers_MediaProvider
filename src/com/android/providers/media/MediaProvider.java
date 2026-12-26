@@ -2448,18 +2448,26 @@ public class MediaProvider extends ContentProvider {
             return null;
         }
         final String packageName = titleUri.getAuthority();
-        final Resources resources;
-        if (localize) {
-            resources = mPackageManager.getResourcesForApplication(packageName);
-        } else {
-            final Context packageContext = getContext().createPackageContext(packageName, 0);
-            final Configuration configuration = packageContext.getResources().getConfiguration();
-            configuration.setLocale(Locale.US);
-            resources = packageContext.createConfigurationContext(configuration).getResources();
-        }
         final String resourceIdentifier = pathSegments.get(1);
-        final int id = resources.getIdentifier(resourceIdentifier, type, packageName);
-        return resources.getString(id);
+        try {
+            final Resources resources;
+            if (localize) {
+                resources = mPackageManager.getResourcesForApplication(packageName);
+            } else {
+                final Context packageContext = getContext().createPackageContext(packageName, 0);
+                final Configuration configuration = packageContext.getResources().getConfiguration();
+                configuration.setLocale(Locale.US);
+                resources = packageContext.createConfigurationContext(configuration).getResources();
+            }
+            final int id = resources.getIdentifier(resourceIdentifier, type, packageName);
+            if (id != 0) {
+                return resources.getString(id);
+            }
+        } catch (Exception e) {
+            // Title provider package or resource unavailable; fall through to fallback
+        }
+        // Fall back to the resource name instead of exposing the raw resource URI
+        return resourceIdentifier;
     }
 
     public void onLocaleChanged() {
