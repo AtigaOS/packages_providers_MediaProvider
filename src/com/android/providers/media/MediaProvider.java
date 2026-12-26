@@ -366,9 +366,17 @@ public class MediaProvider extends ContentProvider {
                     }
                 }
 
+                // The StorageEventListener callback that refreshes sCachedVolumes may not
+                // have been handled yet when this broadcast arrives, so refresh it here.
+                updateVolumes();
+
                 switch (intent.getAction()) {
                     case Intent.ACTION_MEDIA_MOUNTED:
-                        attachVolume(volumeName);
+                        try {
+                            attachVolume(volumeName);
+                        } catch (IllegalArgumentException e) {
+                            Log.w(TAG, "Failed to attach volume " + volumeName, e);
+                        }
                         break;
                     case Intent.ACTION_MEDIA_UNMOUNTED:
                     case Intent.ACTION_MEDIA_EJECT:
