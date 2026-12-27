@@ -2467,7 +2467,25 @@ public class MediaProvider extends ContentProvider {
             // Title provider package or resource unavailable; fall through to fallback
         }
         // Fall back to the resource name instead of exposing the raw resource URI
-        return resourceIdentifier;
+        return formatResourceName(resourceIdentifier);
+    }
+
+    private static String formatResourceName(String resourceName) {
+        final StringBuilder builder = new StringBuilder(resourceName.length());
+        boolean capitalize = true;
+        for (int i = 0; i < resourceName.length(); i++) {
+            final char c = resourceName.charAt(i);
+            if (c == '_') {
+                if (builder.length() > 0 && builder.charAt(builder.length() - 1) != ' ') {
+                    builder.append(' ');
+                }
+                capitalize = true;
+            } else {
+                builder.append(capitalize ? Character.toUpperCase(c) : c);
+                capitalize = false;
+            }
+        }
+        return builder.toString();
     }
 
     public void onLocaleChanged() {
